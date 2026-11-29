@@ -118,7 +118,7 @@ class _CanalScreenState extends State<CanalScreen> {
             fontSize: narrow ? 18 : 22,
             letterSpacing: 1.5,
             fontFamily: 'Georgia',
-            color: Colors.white,
+            color: AionTheme.white,
           ),
         ),
       ],
@@ -330,7 +330,7 @@ class _CanalScreenState extends State<CanalScreen> {
             ep.titleMain,
             style: const TextStyle(
               fontSize: 18,
-              color: Colors.white,
+              color: AionTheme.white,
               fontFamily: 'Georgia',
               letterSpacing: 1,
             ),

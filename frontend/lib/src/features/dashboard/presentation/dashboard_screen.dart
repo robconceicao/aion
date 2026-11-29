@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:glassmorphism/glassmorphism.dart';
+import '../../../core/theme.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -16,13 +17,13 @@ class DashboardScreen extends StatelessWidget {
           children: [
             const Text(
               'Dinâmicas Psíquicas',
-              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFFD4AF37)),
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AionTheme.gold),
             ),
             const SizedBox(height: 24),
             _buildRadarChart(),
             const SizedBox(height: 32),
             const Text(
-              'Estágios da Jornada',
+              'Exemplos de etapas da Jornada do Herói',
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 16),
@@ -42,13 +43,13 @@ class DashboardScreen extends StatelessWidget {
       alignment: Alignment.center,
       border: 1,
       linearGradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.1), Colors.white.withValues(alpha: 0.05)]),
-      borderGradient: LinearGradient(colors: [const Color(0xFFD4AF37).withValues(alpha: 0.3), Colors.transparent]),
+      borderGradient: LinearGradient(colors: [AionTheme.gold.withValues(alpha: 0.3), Colors.transparent]),
       child: RadarChart(
         RadarChartData(
           dataSets: [
             RadarDataSet(
-              fillColor: const Color(0xFFD4AF37).withValues(alpha: 0.4),
-              borderColor: const Color(0xFFD4AF37),
+              fillColor: AionTheme.gold.withValues(alpha: 0.4),
+              borderColor: AionTheme.gold,
               entryRadius: 3,
               dataEntries: [
                 const RadarEntry(value: 8), // Sombra
@@ -78,26 +79,22 @@ class DashboardScreen extends StatelessWidget {
   Widget _buildJourneyStats() {
     return Column(
       children: [
-        _buildStatRow('Chamado à Aventura', 0.8),
-        _buildStatRow('Travessia do Limiar', 0.4),
-        _buildStatRow('Ventre da Baleia', 0.2),
+        _buildStatRow('Chamado à Aventura', 'Um convite ou acontecimento pode dar início à história.'),
+        _buildStatRow('Travessia do Limiar', 'A personagem entra em uma situação desconhecida.'),
+        _buildStatRow('Ventre da Baleia', 'Uma passagem da narrativa pode sugerir recolhimento. Um sonho pode seguir outro percurso.'),
       ],
     );
   }
 
-  Widget _buildStatRow(String label, double value) {
+  Widget _buildStatRow(String label, String description) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+          Text(label, style: const TextStyle(color: AionTheme.ghost, fontSize: 14)),
           const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: value,
-            backgroundColor: Colors.white10,
-            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFFD4AF37)),
-          ),
+          Text(description),
         ],
       ),
     );

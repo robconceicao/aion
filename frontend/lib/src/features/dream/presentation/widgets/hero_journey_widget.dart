@@ -3,38 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme.dart';
 
 class HeroJourneyMapper {
-  static const Map<String, double> _stages = {
-    'O Mundo Comum':              0.05,
-    'O Chamado':                  0.15,
-    'A Recusa do Chamado':        0.22,
-    'O Encontro com o Mentor':    0.30,
-    'A Travessia do Limiar':      0.42,
-    'Provas e Aliados':           0.55,
-    'O Abismo':                   0.65,
-    'A Recompensa':               0.75,
-    'O Caminho de Volta':         0.84,
-    'A Ressurreição':             0.92,
-    'O Retorno':                  1.0,
-  };
-
-  static double getProgress(String name) {
-    for (final entry in _stages.entries) {
-      if (name.toLowerCase().contains(
-              entry.key.split(' ').last.toLowerCase())) {
-        return entry.value;
-      }
-    }
-    return 0.05;
-  }
-
   static Color getColor(String name) {
     final n = name.toLowerCase();
-    if (n.contains('comum') || n.contains('mundo')) return const Color(0xFF4A6FA5);
-    if (n.contains('chamado') || n.contains('mentor') || n.contains('recusa')) return const Color(0xFFC8A84A);
+    if (n.contains('comum') || n.contains('mundo')) return const Color(0xFF456797);
+    if (n.contains('chamado') || n.contains('mentor') || n.contains('recusa')) return AionTheme.gold;
     if (n.contains('limiar') || n.contains('provas') || n.contains('aliados')) return const Color(0xFF6B3FA0);
     if (n.contains('abismo') || n.contains('recompensa')) return const Color(0xFF9B2C2C);
-    if (n.contains('retorno') || n.contains('ressurrei') || n.contains('volta')) return const Color(0xFF2A8070);
-    return const Color(0xFF4A6FA5);
+    if (n.contains('retorno') || n.contains('ressurrei') || n.contains('volta')) return AionTheme.teal;
+    return const Color(0xFF456797);
   }
 
   static String getMacroStage(String name) {
@@ -42,7 +18,7 @@ class HeroJourneyMapper {
     if (n.contains('comum') || n.contains('chamado') || n.contains('recusa') || n.contains('mentor')) return 'PARTIDA';
     if (n.contains('limiar') || n.contains('provas') || n.contains('abismo') || n.contains('recompensa')) return 'INICIAÇÃO';
     if (n.contains('retorno') || n.contains('volta') || n.contains('ressurrei')) return 'RETORNO';
-    return 'PARTIDA';
+    return '';
   }
 }
 
@@ -60,29 +36,7 @@ class HeroJourneyWidget extends StatefulWidget {
   State<HeroJourneyWidget> createState() => _HeroJourneyWidgetState();
 }
 
-class _HeroJourneyWidgetState extends State<HeroJourneyWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<double> _progressAnim;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 1200));
-    _progressAnim = Tween<double>(
-      begin: 0,
-      end: HeroJourneyMapper.getProgress(widget.stageName),
-    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic));
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
+class _HeroJourneyWidgetState extends State<HeroJourneyWidget> {
   @override
   Widget build(BuildContext context) {
     final color = HeroJourneyMapper.getColor(widget.stageName);
@@ -102,7 +56,7 @@ class _HeroJourneyWidgetState extends State<HeroJourneyWidget>
             child: Row(children: [
               Text('⊕', style: TextStyle(color: color, fontSize: 14)),
               const SizedBox(width: 8),
-              Text('JORNADA DO HERÓI — CAMPBELL',
+              Text('JORNADA DO HERÓI',
                   style: GoogleFonts.ptSerif(
                       fontSize: 9, letterSpacing: 3, color: color)),
             ]),
@@ -120,37 +74,24 @@ class _HeroJourneyWidgetState extends State<HeroJourneyWidget>
           const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: AnimatedBuilder(
-              animation: _progressAnim,
-              builder: (context, _) => Column(children: [
-                // Barra de progresso animada
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
-                  child: LinearProgressIndicator(
-                    value: _progressAnim.value,
-                    backgroundColor: AionTheme.shadow,
-                    valueColor: AlwaysStoppedAnimation<Color>(color),
-                    minHeight: 6,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                // Labels macro-estágios
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _macroLabel('PARTIDA',   macro == 'PARTIDA',   const Color(0xFF4A6FA5)),
-                    _macroLabel('INICIAÇÃO', macro == 'INICIAÇÃO', const Color(0xFF6B3FA0)),
-                    _macroLabel('RETORNO',   macro == 'RETORNO',   const Color(0xFF2A8070)),
-                  ],
-                ),
-              ]),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _macroLabel('PARTIDA', macro == 'PARTIDA', const Color(0xFF456797)),
+                _macroLabel('INICIAÇÃO', macro == 'INICIAÇÃO', const Color(0xFF6B3FA0)),
+                _macroLabel('RETORNO', macro == 'RETORNO', AionTheme.teal),
+              ],
             ),
           ),
           const SizedBox(height: 16),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Text(
-              widget.stageDescription,
+              [
+                if (widget.stageDescription.trim().isNotEmpty) widget.stageDescription,
+                'Esta etapa é uma aproximação com a Jornada do Herói, inspirada em Joseph Campbell '
+                    'e em adaptações posteriores. Um sonho pode não se encaixar nesse modelo.',
+              ].join('\n\n'),
               style: GoogleFonts.ptSerif(
                   fontSize: 13, height: 1.7, color: AionTheme.silver),
             ),
@@ -175,7 +116,7 @@ class _HeroJourneyWidgetState extends State<HeroJourneyWidget>
       const SizedBox(height: 4),
       Text(label, style: TextStyle(
         fontSize: 8, letterSpacing: 1.5,
-        color: active ? color : color.withValues(alpha: 0.3),
+        color: active ? color : AionTheme.silver,
         fontWeight: active ? FontWeight.w600 : FontWeight.w400,
       )),
     ]);

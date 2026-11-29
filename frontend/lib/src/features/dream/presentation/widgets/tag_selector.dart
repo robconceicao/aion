@@ -100,7 +100,7 @@ class TagSelector extends StatelessWidget {
                     fontSize: 11,
                     color: isSelected
                         ? accentColor
-                        : AionTheme.silver.withValues(alpha: canSelect ? 0.7 : 0.3),
+                        : AionTheme.silver.withValues(alpha: canSelect ? 1.0 : 0.3),
                     letterSpacing: 0.3,
                   ),
                 ),

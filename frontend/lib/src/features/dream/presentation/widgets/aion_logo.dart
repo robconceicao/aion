@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme.dart';
 
 class AionPulseLogo extends StatefulWidget {
   final double size;
@@ -37,16 +36,10 @@ class _AionPulseLogoState extends State<AionPulseLogo> with SingleTickerProvider
           height: widget.size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AionTheme.gold.withValues(alpha: 0.12 * _controller.value),
-                blurRadius: 45 * _controller.value,
-                spreadRadius: 8 * _controller.value,
-              ),
-            ],
+            color: const Color(0xFF302C29),
           ),
           child: Opacity(
-            opacity: 0.65 + (0.35 * _controller.value),
+            opacity: 0.94 + (0.06 * _controller.value),
           child: ClipOval(
             child: Image.asset(
               'assets/images/logo.png',
@@ -98,13 +91,7 @@ class _AionSpinLogoState extends State<AionSpinLogo> with SingleTickerProviderSt
           height: widget.size * 0.85,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: AionTheme.gold.withValues(alpha: 0.15),
-                blurRadius: 35,
-                spreadRadius: 4,
-              ),
-            ],
+            color: const Color(0xFF302C29),
           ),
         ),
         RotationTransition(

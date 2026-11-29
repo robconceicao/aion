@@ -103,13 +103,13 @@ class _NarrativeResultScreenState extends State<NarrativeResultScreen>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(Icons.arrow_back, size: 14,
-                                    color: AionTheme.silver.withValues(alpha: 0.5)),
+                                    color: AionTheme.silver),
                                 const SizedBox(width: 8),
                                 Text('VOLTAR',
                                     style: GoogleFonts.ptSerif(
                                       fontSize: 9,
                                       letterSpacing: 3,
-                                      color: AionTheme.silver.withValues(alpha: 0.5),
+                                      color: AionTheme.silver,
                                     )),
                               ],
                             ),
@@ -122,7 +122,7 @@ class _NarrativeResultScreenState extends State<NarrativeResultScreen>
                               border: Border.all(color: AionTheme.tealBd),
                             ),
                             child: Text(
-                              '⚠ Não existe uma única interpretação para um sonho — ela depende das perguntas feitas e de quem interpreta. O que você lê a seguir é uma leitura possível entre muitas, construída a partir do que você relatou e das suas respostas, usando como referência as ideias de C. G. Jung e Joseph Campbell. Isso não substitui acompanhamento psicológico profissional: para um entendimento mais profundo, buscar um psicólogo é o caminho mais indicado.',
+                              'Na perspectiva de Jung, exploramos as imagens que você relatou. A partir de Campbell, aproximamos o sonho de outras narrativas. Você pode discordar dessas leituras. Elas podem conter erros e não substituem acompanhamento psicológico.',
                               style: GoogleFonts.ptSerif(
                                 fontSize: 12,
                                 color: AionTheme.tealText,
@@ -131,12 +131,12 @@ class _NarrativeResultScreenState extends State<NarrativeResultScreen>
                             ),
                           ),
                           const SizedBox(height: 32),
-                          Text('LEITURA SIMBÓLICA',
+                          Text('NARRATIVA',
                               style: GoogleFonts.ptSerif(
                                 fontSize: 9, letterSpacing: 4, color: AionTheme.gold,
                               )),
                           const SizedBox(height: 16),
-                          Text('Voz do Arquétipo',
+                          Text('Leitura Simbólica',
                               style: GoogleFonts.cormorantGaramond(
                                 fontSize: 36, height: 1.2, color: AionTheme.ghost,
                                 fontWeight: FontWeight.w300, fontStyle: FontStyle.italic,
@@ -194,19 +194,19 @@ class _NarrativeResultScreenState extends State<NarrativeResultScreen>
                           _buildDivider(),
                           const SizedBox(height: 32),
                           Text(
-                            '"Quem olha para fora, sonha.\nQuem olha para dentro, desperta."',
+                            'Que relação você percebe entre este sonho e o seu momento?',
                             textAlign: TextAlign.center,
                             style: GoogleFonts.cormorantGaramond(
                               fontSize: 14, fontStyle: FontStyle.italic,
-                              color: AionTheme.silver.withValues(alpha: 0.4), height: 1.7,
+                              color: AionTheme.silver, height: 1.7,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          Text('— C. G. Jung',
+                          Text('Pergunta para sua reflexão',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.ptSerif(
                                 fontSize: 10, letterSpacing: 2,
-                                color: AionTheme.silver.withValues(alpha: 0.3),
+                                color: AionTheme.silver,
                               )),
                           const SizedBox(height: 48),
                           OutlinedButton(

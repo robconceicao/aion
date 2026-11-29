@@ -362,7 +362,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
               child: Text(
                 _isTranscribing 
                   ? 'Traduzindo sua jornada para a linguagem desperta...'
-                  : 'Tecendo os fios do inconsciente com a sabedoria ancestral...',
+                  : 'Preparando perguntas e leituras a partir do seu relato...',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.cormorantGaramond(
                   fontSize: 18,
@@ -391,7 +391,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
                 const Text('M I T O  &  P S I Q U E', style: TextStyle(fontSize: 8, letterSpacing: 4, color: AionTheme.gold)),
                 const SizedBox(height: 4),
                 Text('A I O N', style: GoogleFonts.cormorantGaramond(fontSize: 28, fontWeight: FontWeight.bold, color: AionTheme.gold, letterSpacing: 2)),
-                Text('O Diário do Sonho', style: GoogleFonts.cormorantGaramond(fontSize: 14, fontStyle: FontStyle.italic, color: Colors.white70)),
+                Text('O Diário do Sonho', style: GoogleFonts.cormorantGaramond(fontSize: 14, fontStyle: FontStyle.italic, color: AionTheme.silver)),
               ],
             ),
             Expanded(
@@ -517,7 +517,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
                     border: InputBorder.none,
                     hintText: _placeholder,
                     hintStyle: theme.textTheme.bodyLarge?.copyWith(
-                      color: Colors.white24,
+                      color: AionTheme.silver,
                       fontFamily: 'Georgia',
                       fontSize: 15,
                     ),
@@ -551,7 +551,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
           const SizedBox(height: 4),
           Text('Selecione até 3 emoções',
               style: GoogleFonts.ptSerif(
-                fontSize: 11, color: AionTheme.silver.withValues(alpha: 0.65),
+                fontSize: 11, color: AionTheme.silver,
               )),
           const SizedBox(height: 16),
 
@@ -560,7 +560,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
             label: 'Positivas',
             options: AionTags.emocoes['positivas']!,
             selected: _tagsEmocao,
-            accentColor: const Color(0xFF2A8070), // teal
+            accentColor: AionTheme.teal, // teal
             onToggle: (tag) => setState(() {
               _tagsEmocao.contains(tag)
                   ? _tagsEmocao.remove(tag)
@@ -588,7 +588,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
             label: 'Ambivalentes',
             options: AionTags.emocoes['ambivalentes']!,
             selected: _tagsEmocao,
-            accentColor: const Color(0xFF9898B8), // silver
+            accentColor: AionTheme.silver, // silver
             onToggle: (tag) => setState(() {
               _tagsEmocao.contains(tag)
                   ? _tagsEmocao.remove(tag)
@@ -604,7 +604,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
           const SizedBox(height: 4),
           Text('Selecione até 2 temas',
               style: GoogleFonts.ptSerif(
-                fontSize: 11, color: AionTheme.silver.withValues(alpha: 0.65),
+                fontSize: 11, color: AionTheme.silver,
               )),
           const SizedBox(height: 16),
           TagSelector(
@@ -626,14 +626,14 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
           const SizedBox(height: 4),
           Text('Contexto que pode ter influenciado o sonho',
               style: GoogleFonts.ptSerif(
-                fontSize: 11, color: AionTheme.silver.withValues(alpha: 0.65),
+                fontSize: 11, color: AionTheme.silver,
               )),
           const SizedBox(height: 16),
           TagSelector(
             label: '',
             options: AionTags.residuos,
             selected: _residuosDiurnos,
-            accentColor: const Color(0xFF9898B8),
+            accentColor: AionTheme.silver,
             onToggle: (tag) => setState(() {
               _residuosDiurnos.contains(tag)
                   ? _residuosDiurnos.remove(tag)
@@ -648,7 +648,7 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
             textAlign: TextAlign.center,
             style: GoogleFonts.ptSerif(
               fontSize: 11,
-              color: AionTheme.silver.withValues(alpha: 0.55),
+              color: AionTheme.silver,
               fontStyle: FontStyle.italic,
               height: 1.5,
             ),

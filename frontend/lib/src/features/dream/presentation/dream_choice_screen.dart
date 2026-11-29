@@ -124,68 +124,77 @@ class _DreamChoiceScreenState extends State<DreamChoiceScreen>
                       const SizedBox(height: 36),
                       _buildDivider(),
                       const SizedBox(height: 36),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: _ChoiceCard(
-                              icon: '☽',
-                              label: 'LEITURA SIMBÓLICA',
-                              title: 'Voz do\nArquétipo',
-                              description:
-                                  'Uma interpretação direta e acessível — Jung e Campbell em diálogo com o seu sonho.',
-                              accentColor: AionTheme.gold,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DualInterpretationScreen(
-                                    // Backend devolve "id"; aceita "dream_id" por compatibilidade.
-                                    dreamId: (widget.detailedAnalysis['id'] as String?)
-                                            ?? (widget.detailedAnalysis['dream_id'] as String?)
-                                            ?? '',
-                                    dreamText: widget.dreamText,
-                                    narrativeText: widget.narrativeText,
-                                    perguntaReflexao: (widget.detailedAnalysis['pergunta_reflexao']
-                                        ?? widget.detailedAnalysis['pergunta_para_reflexao']
-                                        ?? '') as String,
-                                    analiseCompleta: (widget.detailedAnalysis['analise_completa']
-                                        as Map<String, dynamic>?) ?? {},
-                                    initialTab: 0,
+                      LayoutBuilder(
+                        builder: (context, constraints) {
+                          final cardWidth = constraints.maxWidth < 600
+                              ? constraints.maxWidth
+                              : (constraints.maxWidth - 16) / 2;
+                          return Wrap(
+                            spacing: 16,
+                            runSpacing: 16,
+                            children: [
+                              SizedBox(
+                                width: cardWidth,
+                                child: _ChoiceCard(
+                                  icon: '☽',
+                                  label: 'NARRATIVA',
+                                  title: 'Leitura\nSimbólica',
+                                  description:
+                                      'Uma narrativa para refletir sobre as imagens do sonho e o que elas lembram a você.',
+                                  accentColor: AionTheme.gold,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => DualInterpretationScreen(
+                                        // Backend devolve "id"; aceita "dream_id" por compatibilidade.
+                                        dreamId: (widget.detailedAnalysis['id'] as String?)
+                                                ?? (widget.detailedAnalysis['dream_id'] as String?)
+                                                ?? '',
+                                        dreamText: widget.dreamText,
+                                        narrativeText: widget.narrativeText,
+                                        perguntaReflexao: (widget.detailedAnalysis['pergunta_reflexao']
+                                            ?? widget.detailedAnalysis['pergunta_para_reflexao']
+                                            ?? '') as String,
+                                        analiseCompleta: (widget.detailedAnalysis['analise_completa']
+                                            as Map<String, dynamic>?) ?? {},
+                                        initialTab: 0,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: _ChoiceCard(
-                              icon: '⊕',
-                              label: 'ANÁLISE COMPLETA',
-                              title: 'Mapa\nArquetípico',
-                              description:
-                                  'Arquétipos, símbolos, Jornada do Herói, Mito Espelho e dimensões psíquicas detalhadas.',
-                              accentColor: AionTheme.teal,
-                              onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => DualInterpretationScreen(
-                                    dreamId: (widget.detailedAnalysis['id'] as String?)
-                                            ?? (widget.detailedAnalysis['dream_id'] as String?)
-                                            ?? '',
-                                    dreamText: widget.dreamText,
-                                    narrativeText: widget.narrativeText,
-                                    perguntaReflexao: (widget.detailedAnalysis['pergunta_reflexao']
-                                        ?? widget.detailedAnalysis['pergunta_para_reflexao']
-                                        ?? '') as String,
-                                    analiseCompleta: (widget.detailedAnalysis['analise_completa']
-                                        as Map<String, dynamic>?) ?? {},
-                                    initialTab: 1,
+                              SizedBox(
+                                width: cardWidth,
+                                child: _ChoiceCard(
+                                  icon: '⊕',
+                                  label: 'FIGURAS E SÍMBOLOS',
+                                  title: 'Mapa\nArquetípico',
+                                  description:
+                                      'Arquétipos, símbolos, Jornada do Herói, Mito Espelho e dimensões psíquicas detalhadas.',
+                                  accentColor: AionTheme.teal,
+                                  onTap: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => DualInterpretationScreen(
+                                        dreamId: (widget.detailedAnalysis['id'] as String?)
+                                                ?? (widget.detailedAnalysis['dream_id'] as String?)
+                                                ?? '',
+                                        dreamText: widget.dreamText,
+                                        narrativeText: widget.narrativeText,
+                                        perguntaReflexao: (widget.detailedAnalysis['pergunta_reflexao']
+                                            ?? widget.detailedAnalysis['pergunta_para_reflexao']
+                                            ?? '') as String,
+                                        analiseCompleta: (widget.detailedAnalysis['analise_completa']
+                                            as Map<String, dynamic>?) ?? {},
+                                        initialTab: 1,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
+                            ],
+                          );
+                        },
                       ),
                       const SizedBox(height: 48),
                       Text(
@@ -193,7 +202,7 @@ class _DreamChoiceScreenState extends State<DreamChoiceScreen>
                         textAlign: TextAlign.center,
                         style: GoogleFonts.ptSerif(
                           fontSize: 11,
-                          color: AionTheme.silver.withValues(alpha: 0.4),
+                          color: AionTheme.silver,
                           letterSpacing: 0.5,
                           fontStyle: FontStyle.italic,
                         ),
@@ -257,7 +266,7 @@ class _DreamChoiceScreenState extends State<DreamChoiceScreen>
                 const Text('M I T O  &  P S I Q U E', style: TextStyle(fontSize: 8, letterSpacing: 4, color: AionTheme.gold)),
                 const SizedBox(height: 4),
                 Text('A I O N', style: GoogleFonts.cormorantGaramond(fontSize: 28, fontWeight: FontWeight.bold, color: AionTheme.gold, letterSpacing: 2)),
-                Text('O Diário do Sonho', style: GoogleFonts.cormorantGaramond(fontSize: 14, fontStyle: FontStyle.italic, color: Colors.white70)),
+                Text('O Diário do Sonho', style: GoogleFonts.cormorantGaramond(fontSize: 14, fontStyle: FontStyle.italic, color: AionTheme.silver)),
               ],
             ),
             Expanded(

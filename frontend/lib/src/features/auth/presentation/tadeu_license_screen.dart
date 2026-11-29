@@ -96,7 +96,7 @@ class _TadeuLicenseScreenState extends State<TadeuLicenseScreen> {
                   const SizedBox(height: 12),
                   const Text(
                     'Ativar licença do AION',
-                    style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                    style: TextStyle(color: AionTheme.white, fontSize: 28, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   const Text(
@@ -108,14 +108,14 @@ class _TadeuLicenseScreenState extends State<TadeuLicenseScreen> {
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
                     autocorrect: false,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: AionTheme.white),
                     decoration: const InputDecoration(labelText: 'E-mail Tadeu Apps'),
                   ),
                   const SizedBox(height: 14),
                   TextField(
                     controller: _passwordController,
                     obscureText: true,
-                    style: const TextStyle(color: Colors.white),
+                    style: const TextStyle(color: AionTheme.white),
                     decoration: const InputDecoration(labelText: 'Senha Tadeu Apps'),
                   ),
                   if (_message != null) ...[

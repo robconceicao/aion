@@ -151,7 +151,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           style: GoogleFonts.roboto(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: Colors.white,
+                            color: AionTheme.white,
                           ),
                         ),
                         label: Text(
@@ -218,10 +218,10 @@ class _AuthScreenState extends State<AuthScreen> {
       child: TextField(
         controller: controller,
         obscureText: isPassword,
-        style: const TextStyle(color: Colors.white, fontSize: 14),
+        style: const TextStyle(color: AionTheme.white, fontSize: 14),
         decoration: InputDecoration(
           hintText: hint,
-          hintStyle: TextStyle(color: AionTheme.silver.withValues(alpha: 0.5), fontSize: 11, letterSpacing: 2),
+          hintStyle: TextStyle(color: AionTheme.silver, fontSize: 11, letterSpacing: 2),
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           border: InputBorder.none,
         ),
@@ -243,14 +243,14 @@ class _AuthScreenState extends State<AuthScreen> {
           hint: Text(
             'GÊNERO',
             style: TextStyle(
-              color: AionTheme.silver.withValues(alpha: 0.5),
+              color: AionTheme.silver,
               fontSize: 11,
               letterSpacing: 2,
             ),
           ),
           dropdownColor: AionTheme.darkAbyss,
           icon: const Icon(Icons.keyboard_arrow_down, color: AionTheme.silver),
-          style: const TextStyle(color: Colors.white, fontSize: 14),
+          style: const TextStyle(color: AionTheme.white, fontSize: 14),
           isExpanded: true,
           items: const [
             DropdownMenuItem(value: 'Feminino', child: Text('Feminino')),

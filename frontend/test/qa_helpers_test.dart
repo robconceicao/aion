@@ -52,36 +52,30 @@ void main() {
     });
   });
 
-  group('QA-01 — contraste tema escuro (WCAG AA texto normal)', () {
-    // ARGB opacos do AionTheme (evita Color.value deprecado).
-    const voidBg = 0xFF070810; // darkVoid
-    const abyssBg = 0xFF121120; // darkAbyss
-    const gold = 0xFFC8A84A;
-    const amber = 0xFFE8C46A;
-    const ghost = 0xFFCCCCE0;
-    const silver = 0xFF9898B8;
+  group('QA-01 — contraste do tema claro (texto normal)', () {
+    final voidBg = AionTheme.darkVoid.toARGB32();
+    final abyssBg = AionTheme.darkAbyss.toARGB32();
+    final gold = AionTheme.gold.toARGB32();
+    final amber = AionTheme.amber.toARGB32();
+    final ghost = AionTheme.ghost.toARGB32();
+    final silver = AionTheme.silver.toARGB32();
 
     test('gold sobre darkVoid passa AA', () {
       expect(AionQaHelpers.meetsWcagAaContrast(gold, voidBg), isTrue);
-      expect(AionTheme.gold.toARGB32(), gold);
     });
 
     test('ghost sobre darkVoid passa AA', () {
       expect(AionQaHelpers.meetsWcagAaContrast(ghost, voidBg), isTrue);
-      expect(AionTheme.ghost.toARGB32(), ghost);
     });
 
     test('amber sobre darkVoid passa AA', () {
       expect(AionQaHelpers.meetsWcagAaContrast(amber, voidBg), isTrue);
-      expect(AionTheme.amber.toARGB32(), amber);
     });
 
-    test('silver sobre darkVoid (texto secundário) — documentar razão', () {
+    test('texto secundário passa AA nas duas superfícies', () {
       final ratio = AionQaHelpers.contrastRatio(silver, voidBg);
-      // silver é secundário; se < 4.5, ainda é legível como UI auxiliar.
-      expect(ratio, greaterThan(3.0));
-      expect(AionQaHelpers.contrastRatio(silver, abyssBg), greaterThan(3.0));
-      expect(AionTheme.silver.toARGB32(), silver);
+      expect(ratio, greaterThanOrEqualTo(4.5));
+      expect(AionQaHelpers.contrastRatio(silver, abyssBg), greaterThanOrEqualTo(4.5));
     });
   });
 }

@@ -255,15 +255,15 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
         bottom: TabBar(
           controller: _tabController,
           labelColor: AionTheme.gold,
-          unselectedLabelColor: AionTheme.silver.withValues(alpha: 0.5),
+          unselectedLabelColor: AionTheme.silver,
           indicatorColor: AionTheme.gold,
           indicatorWeight: 1,
           labelStyle: GoogleFonts.ptSerif(fontSize: 9, letterSpacing: 1.5),
           unselectedLabelStyle: GoogleFonts.ptSerif(fontSize: 9, letterSpacing: 1.5),
           labelPadding: const EdgeInsets.symmetric(horizontal: 8),
           tabs: const [
-            Tab(text: 'INTERPRETAÇÃO'),
-            Tab(text: 'ANÁLISE COMPLETA'),
+            Tab(text: 'Leitura Simbólica'),
+            Tab(text: 'Mapa Arquetípico'),
           ],
         ),
       ),
@@ -307,12 +307,12 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('LEITURA SIMBÓLICA',
+                Text('NARRATIVA',
                     style: GoogleFonts.ptSerif(
                       fontSize: 9, letterSpacing: 4, color: AionTheme.gold,
                     )),
                 const SizedBox(height: 10),
-                Text('Voz do Arquétipo',
+                Text('Leitura Simbólica',
                     style: GoogleFonts.cormorantGaramond(
                       fontSize: titleSize, height: 1.2, color: AionTheme.ghost,
                       fontWeight: FontWeight.w300, fontStyle: FontStyle.italic,
@@ -349,7 +349,7 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
                 'A leitura simbólica ainda não está disponível para este sonho.',
                 style: GoogleFonts.ptSerif(
                   fontSize: 14,
-                  color: AionTheme.silver.withValues(alpha: 0.6),
+                  color: AionTheme.silver,
                   fontStyle: FontStyle.italic,
                   height: 1.6,
                 ),
@@ -381,19 +381,19 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
                 _buildDivider(),
                 const SizedBox(height: 28),
                 Text(
-                  '"Quem olha para fora, sonha.\nQuem olha para dentro, desperta."',
+                  'Que relação você percebe entre este sonho e o seu momento?',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.cormorantGaramond(
                     fontSize: 13, fontStyle: FontStyle.italic,
-                    color: AionTheme.silver.withValues(alpha: 0.35), height: 1.7,
+                    color: AionTheme.silver, height: 1.7,
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text('— C. G. Jung',
+                Text('Pergunta para sua reflexão',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.ptSerif(
                       fontSize: 9, letterSpacing: 2,
-                      color: AionTheme.silver.withValues(alpha: 0.3),
+                      color: AionTheme.silver,
                     )),
                 const SizedBox(height: 48),
                 OutlinedButton(
@@ -516,7 +516,7 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
                     child: Icon(
                       Icons.stop,
                       size: 20,
-                      color: AionTheme.silver.withValues(alpha: 0.75),
+                      color: AionTheme.silver,
                     ),
                   ),
                 ),
@@ -650,21 +650,21 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
             Text('◯', style: TextStyle(fontSize: 40, color: AionTheme.gold.withValues(alpha: 0.3))),
             const SizedBox(height: 24),
             Text(
-              'ANÁLISE TÉCNICA INDISPONÍVEL',
+              'MAPA ARQUETÍPICO INDISPONÍVEL',
               style: GoogleFonts.ptSerif(
                 fontSize: 10, letterSpacing: 3,
-                color: AionTheme.silver.withValues(alpha: 0.5),
+                color: AionTheme.silver,
               ),
             ),
             const SizedBox(height: 16),
             Text(
               'Este sonho foi registrado antes do formato de análise estruturada. '
-              'A interpretação narrativa está disponível na aba "Interpretação".\n\n'
-              'Registre um novo sonho para acessar a análise técnica completa com '
+              'A interpretação narrativa está disponível na aba "Leitura Simbólica".\n\n'
+              'Registre um novo sonho para acessar o Mapa Arquetípico com '
               'símbolos, arquétipos, compensação e fase da jornada.',
               textAlign: TextAlign.center,
               style: GoogleFonts.ptSerif(
-                fontSize: 13, color: AionTheme.silver.withValues(alpha: 0.5),
+                fontSize: 13, color: AionTheme.silver,
                 height: 1.7, fontStyle: FontStyle.italic,
               ),
             ),
@@ -709,7 +709,7 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
                     Text(
                       (s['amplificacao'] ?? '').toString(),
                       style: TextStyle(
-                        color: AionTheme.silver.withValues(alpha: 0.6),
+                        color: AionTheme.silver,
                         fontSize: 11, height: 1.5, fontStyle: FontStyle.italic,
                       ),
                     ),
@@ -820,7 +820,7 @@ class _DualInterpretationScreenState extends State<DualInterpretationScreen>
         border: Border.all(color: AionTheme.tealBd),
       ),
       child: Text(
-        '⚠ Esta análise é uma reflexão simbólica baseada em Jung e Campbell — não substitui acompanhamento psicológico profissional.',
+        'As leituras usam símbolos na perspectiva de Jung e paralelos entre narrativas na de Campbell. São hipóteses para reflexão e podem conter erros. Não substituem acompanhamento psicológico.',
         style: GoogleFonts.ptSerif(fontSize: 11, color: AionTheme.tealText, height: 1.6),
       ),
     );

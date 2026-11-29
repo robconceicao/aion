@@ -64,7 +64,7 @@ class _MandalaSpinnerState extends State<MandalaSpinner> with SingleTickerProvid
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 11,
-              color: Colors.white,
+              color: AionTheme.white,
               letterSpacing: 3,
               fontWeight: FontWeight.w300,
               height: 1.9,

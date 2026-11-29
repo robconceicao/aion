@@ -115,7 +115,7 @@ class AnalysisResultScreen extends StatelessWidget {
         border: Border.all(color: AionTheme.tealBd),
       ),
       child: Text(
-        '⚠ Não existe uma única interpretação para um sonho — ela depende das perguntas feitas e de quem interpreta. O que você vê a seguir é uma leitura possível entre muitas, construída a partir do que você relatou e das suas respostas, usando como referência as ideias de C. G. Jung e Joseph Campbell. Isso não substitui acompanhamento psicológico profissional: para um entendimento mais profundo, buscar um psicólogo é o caminho mais indicado.',
+        'Na perspectiva de Jung, exploramos as imagens que você relatou. A partir de Campbell, aproximamos o sonho de outras narrativas. Você pode discordar dessas leituras. Elas podem conter erros e não substituem acompanhamento psicológico.',
         style: GoogleFonts.ptSerif(
           fontSize: 12,
           color: AionTheme.tealText,
@@ -362,7 +362,7 @@ class AnalysisResultScreen extends StatelessWidget {
     if (fase == null) return const SizedBox.shrink();
 
     return HeroJourneyWidget(
-      stageName: fase['nome'] ?? 'O Mundo Comum',
+      stageName: fase['nome'] ?? 'Etapa não indicada',
       stageDescription: fase['descricao'] ?? '',
     );
   }
@@ -418,7 +418,7 @@ class AnalysisResultScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _label('☽ MITO ESPELHO', color: const Color(0xFF8888C8)),
+          _label('☽ MITO ESPELHO', color: AionTheme.indigo),
           Text(
             mito['titulo'] ?? '',
             style: const TextStyle(fontSize: 14, color: AionTheme.ghost, fontWeight: FontWeight.bold),

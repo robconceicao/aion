@@ -99,7 +99,7 @@ class _InterviewScreenState extends State<InterviewScreen>
           SnackBar(
             content: Text(
               'Sua sessão expirou (sem token local). Suas respostas estão preservadas — '
-              'feche e reabra o app, depois toque em Revelar o Significado novamente.',
+              'feche e reabra o app, depois toque em Explorar leituras possíveis novamente.',
               style: GoogleFonts.ptSerif(color: Colors.white),
             ),
             backgroundColor: AionTheme.crimson,
@@ -162,7 +162,7 @@ class _InterviewScreenState extends State<InterviewScreen>
             : '';
         final hint = detail.isNotEmpty ? ' [$detail]' : '';
         msg = 'Sua sessão expirou (HTTP $status$hint). Suas respostas estão preservadas — '
-            'feche e reabra o app, depois toque em Revelar o Significado novamente.';
+            'feche e reabra o app, depois toque em Explorar leituras possíveis novamente.';
       } else if (e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.connectionTimeout) {
         msg = 'O servidor demorou a responder. Tente novamente — ele já deve estar acordado.';
@@ -289,7 +289,7 @@ class _InterviewScreenState extends State<InterviewScreen>
                               elevation: 0,
                             ),
                             child: Text(
-                              'REVELAR O SIGNIFICADO',
+                              'Explorar leituras possíveis',
                               style: GoogleFonts.ptSerif(
                                 fontSize: 11,
                                 letterSpacing: 3,
@@ -344,7 +344,7 @@ class _InterviewScreenState extends State<InterviewScreen>
                   question,
                   style: GoogleFonts.cormorantGaramond(
                     // Alto contraste no texto de leitura (WCAG-ish sobre darkVoid)
-                    fontSize: 17, height: 1.5, color: const Color(0xFFF5F5F5),
+                    fontSize: 17, height: 1.5, color: AionTheme.white,
                     fontStyle: FontStyle.italic,
                   ),
                 ),
@@ -361,7 +361,7 @@ class _InterviewScreenState extends State<InterviewScreen>
             child: TextField(
               controller: controller,
               style: GoogleFonts.ptSerif(
-                fontSize: 15, color: const Color(0xFFF5F5F5), height: 1.6,
+                fontSize: 15, color: AionTheme.white, height: 1.6,
               ),
               decoration: InputDecoration(
                 hintText: 'Sua resposta...',

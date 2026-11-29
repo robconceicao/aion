@@ -164,7 +164,12 @@ class _DreamDiaryScreenState extends State<DreamDiaryScreen> {
                       padding: EdgeInsets.symmetric(
                           horizontal: (size.width * 0.06).clamp(16.0, 40.0)),
                       child: Text(
-                        '⚠ Reflexão simbólica baseada em Jung & Campbell. Não é terapia, não é diagnóstico. Para suporte clínico, procure um psicólogo.',
+                        'O Aion usa inteligência artificial para explorar seu relato e, se houver entrevista, suas respostas. '
+                        'A Leitura Simbólica propõe uma narrativa para reflexão. O Mapa Arquetípico reúne figuras, '
+                        'símbolos e paralelos com outras histórias.\n\n'
+                        'A psicologia analítica de Carl Gustav Jung orienta a leitura de símbolos. A mitologia comparada '
+                        'de Joseph Campbell inspira os paralelos narrativos. As leituras dependem do seu contexto, '
+                        'podem conter erros e não substituem acompanhamento psicológico.',
                         textAlign: TextAlign.center,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           fontSize: 10,

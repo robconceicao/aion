@@ -117,7 +117,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Text(
                               'Defina seu horário de despertar para receber um lembrete de registrar o sonho.',
                               style: GoogleFonts.ptSerif(
-                                fontSize: 12, color: AionTheme.silver.withValues(alpha: 0.6), height: 1.6,
+                                fontSize: 12, color: AionTheme.silver, height: 1.6,
                               ),
                             ),
                             const SizedBox(height: 16),
@@ -223,7 +223,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: Text(
                           'sair da conta',
                           style: theme.textTheme.bodySmall?.copyWith(
-                            color: AionTheme.silver.withValues(alpha: 0.5),
+                            color: AionTheme.silver,
                             letterSpacing: 1,
                           ),
                         ),
@@ -366,7 +366,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           style: GoogleFonts.ptSerif(
             fontSize: 10,
             letterSpacing: 2,
-            color: AionTheme.gold.withValues(alpha: 0.7),
+            color: AionTheme.gold,
           ),
         ),
         if (readOnly) ...[
@@ -375,7 +375,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             'Vinculado à sua conta — não editável aqui',
             style: GoogleFonts.ptSerif(
               fontSize: 10,
-              color: AionTheme.silver.withValues(alpha: 0.45),
+              color: AionTheme.silver,
               fontStyle: FontStyle.italic,
             ),
           ),
@@ -388,7 +388,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             readOnly: readOnly,
             enableInteractiveSelection: !readOnly,
             style: theme.textTheme.bodyLarge?.copyWith(
-              color: Colors.white,
+              color: AionTheme.white,
             ),
             decoration: InputDecoration(
               filled: true,

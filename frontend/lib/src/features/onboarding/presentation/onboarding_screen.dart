@@ -206,8 +206,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyLarge?.copyWith(fontSize: 16),
           decoration: InputDecoration(
-            hintText: 'SEU NOME OU ESSÊNCIA',
-            hintStyle: TextStyle(color: AionTheme.silver.withValues(alpha: 0.3), fontSize: 12, letterSpacing: 2),
+            hintText: 'Seu nome ou apelido',
+            hintStyle: TextStyle(color: AionTheme.silver, fontSize: 12, letterSpacing: 2),
             enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AionTheme.veil)),
             focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AionTheme.gold)),
           ),

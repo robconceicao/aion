@@ -107,7 +107,7 @@ class _LoadingTipState extends State<LoadingTip>
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text('✦',
                     style: TextStyle(
-                      color: AionTheme.gold.withValues(alpha: 0.7),
+                      color: AionTheme.gold,
                       fontSize: 9,
                     )),
               ),

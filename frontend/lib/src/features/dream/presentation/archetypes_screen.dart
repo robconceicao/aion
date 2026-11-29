@@ -150,7 +150,7 @@ class _ArchetypesScreenState extends State<ArchetypesScreen> {
             fontSize: narrow ? 18 : 22,
             letterSpacing: 1.5,
             fontFamily: 'Georgia',
-            color: Colors.white,
+            color: AionTheme.white,
           ),
         ),
       ],

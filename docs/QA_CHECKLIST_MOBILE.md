@@ -327,3 +327,18 @@ Se o tempo for curto, rode **nesta ordem**:
 3. Passos 1–2–3  
 4. Severidade S1–S4  
 5. Se TTS: se o engine de voz do SO está instalado (pt-BR)
+
+## Histórico de regressão — 1 de dezembro de 2026
+
+**Android, cadastro e primeira análise.** Ao solicitar as perguntas, o app voltou ao login com a mensagem de sessão expirada. Esse aviso é local: ocorre antes do POST de entrevista. A captura não identifica por que a sessão ficou indisponível no aparelho.
+
+O fluxo de cadastro ignorava a sessão devolvida por `signUp`. Com confirmação de e-mail obrigatória, a criação pode devolver um usuário sem sessão. O onboarding avançava para a licença e, em homologação, a liberação da licença permitia chegar ao diário. Ao tentar analisar, a verificação de autenticação interrompia o fluxo. Outro caso era uma falha temporária de renovação: a mesma mensagem e o mesmo redirecionamento podiam descartar o relato ainda em edição.
+
+**Correção prevista e roteiro de regressão**
+
+- [ ] Senha de login inicialmente oculta. Mostrar e ocultar conserva o texto. Trocar de aba volta a ocultá-la.
+- [ ] Cadastro exige duas entradas iguais. Com confirmação vazia ou diferente, não há chamada de cadastro.
+- [ ] Cadastro aceito sem sessão: volta à aba Entrar, conserva o e-mail e orienta a confirmação. Não abre onboarding, licença nem diário.
+- [ ] Cadastro aceito com sessão: mantém o onboarding. Após confirmar o e-mail, o login normal mantém o caminho da licença.
+- [ ] Com sessão local e renovação temporariamente indisponível: manter relato e seleções na tela, permitir nova tentativa e não enviar o sonho sem autenticação.
+- [ ] Com usuário autenticado, registrar um relato fictício e chegar às perguntas. Com sessão realmente ausente, exigir autenticação. O modo de homologação dispensa apenas a licença.

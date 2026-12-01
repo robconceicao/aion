@@ -17,6 +17,8 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _isLoading = false;
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _confirmationController = TextEditingController();
+  bool _showPassword = false;
   final _nameController = TextEditingController();
   String? _selectedGender;
 
@@ -24,6 +26,29 @@ class _AuthScreenState extends State<AuthScreen> {
   void initState() {
     super.initState();
     _checkActiveSession();
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmationController.dispose();
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  void _selectLogin(bool login) {
+    if (_isLogin == login || _isLoading) return;
+    _switchMode(login);
+  }
+
+  void _switchMode(bool login) {
+    _passwordController.clear();
+    _confirmationController.clear();
+    setState(() {
+      _isLogin = login;
+      _showPassword = false;
+    });
   }
 
   void _checkActiveSession() {
@@ -88,8 +113,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       child: Row(
                         children: [
-                          _buildTab(context, 'ENTRAR', _isLogin, () => setState(() => _isLogin = true)),
-                          _buildTab(context, 'CADASTRAR', !_isLogin, () => setState(() => _isLogin = false)),
+                          _buildTab(context, 'ENTRAR', _isLogin, () => _selectLogin(true)),
+                          _buildTab(context, 'CADASTRAR', !_isLogin, () => _selectLogin(false)),
                         ],
                       ),
                     ),
@@ -103,6 +128,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     _buildInput(controller: _emailController, hint: 'E-MAIL'),
                     const SizedBox(height: 16),
                     _buildInput(controller: _passwordController, hint: 'SENHA', isPassword: true),
+                    if (!_isLogin) ...[
+                      const SizedBox(height: 16),
+                      _buildInput(controller: _confirmationController, hint: 'CONFIRMAR SENHA', isPassword: true),
+                    ],
                     if (_isLogin)
                       Align(
                         alignment: Alignment.centerRight,
@@ -217,10 +246,19 @@ class _AuthScreenState extends State<AuthScreen> {
       ),
       child: TextField(
         controller: controller,
-        obscureText: isPassword,
+        obscureText: isPassword && !(_isLogin && _showPassword),
+        enableSuggestions: !isPassword,
+        autocorrect: !isPassword,
         style: const TextStyle(color: AionTheme.white, fontSize: 14),
         decoration: InputDecoration(
           hintText: hint,
+          suffixIcon: isPassword && _isLogin
+              ? IconButton(
+                  tooltip: _showPassword ? 'Ocultar senha' : 'Mostrar senha',
+                  icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                  onPressed: () => setState(() => _showPassword = !_showPassword),
+                )
+              : null,
           hintStyle: TextStyle(color: AionTheme.silver, fontSize: 11, letterSpacing: 2),
           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           border: InputBorder.none,
@@ -279,6 +317,13 @@ class _AuthScreenState extends State<AuthScreen> {
       return;
     }
 
+    if (!_isLogin && _confirmationController.text != _passwordController.text) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('As senhas devem ser iguais. Digite a confirmação novamente.')),
+      );
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -304,7 +349,7 @@ class _AuthScreenState extends State<AuthScreen> {
           return;
         }
 
-        await Supabase.instance.client.auth.signUp(
+        final response = await Supabase.instance.client.auth.signUp(
           email: email,
           password: password,
           data: {
@@ -312,9 +357,15 @@ class _AuthScreenState extends State<AuthScreen> {
             'sexo': _selectedGender,
           },
         );
-        if (mounted) {
-          Navigator.pushReplacementNamed(context, '/onboarding');
+        if (!mounted) return;
+        if (response.session == null) {
+          _switchMode(true);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Confira seu e-mail para confirmar o cadastro. Depois, entre com sua senha.')),
+          );
+          return;
         }
+        Navigator.pushReplacementNamed(context, '/onboarding');
       }
     } on AuthException catch (e) {
       if (mounted) {

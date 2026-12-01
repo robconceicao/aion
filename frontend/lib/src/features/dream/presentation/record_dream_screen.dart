@@ -191,6 +191,12 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
     if (session == null) {
       if (!mounted) return;
       setState(() => _isProcessing = false);
+      if (Supabase.instance.client.auth.currentSession != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Não foi possível renovar sua sessão. Seu relato continua aqui. Confira a conexão e tente novamente.')),
+        );
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(

@@ -342,3 +342,9 @@ O fluxo de cadastro ignorava a sessão devolvida por `signUp`. Com confirmação
 - [ ] Cadastro aceito com sessão: mantém o onboarding. Após confirmar o e-mail, o login normal mantém o caminho da licença.
 - [ ] Com sessão local e renovação temporariamente indisponível: manter relato e seleções na tela, permitir nova tentativa e não enviar o sonho sem autenticação.
 - [ ] Com usuário autenticado, registrar um relato fictício e chegar às perguntas. Com sessão realmente ausente, exigir autenticação. O modo de homologação dispensa apenas a licença.
+
+## Histórico de regressão — 4 de dezembro de 2026
+
+Verificar as configurações públicas do mesmo projeto usado pelo APK. Na investigação, cadastro por e-mail habilitado, confirmação automática desligada e Google desabilitado. A entrega ao endereço individual não foi comprovada. Cadastrar novamente não altera a senha de uma conta existente.
+
+Para operar a recuperação por código, configurar envio transacional e incluir {{ .Token }} no modelo Recovery do Supabase. Validar a entrega em uma caixa de teste, a recusa de código incorreto ou expirado, a troca da senha e o login posterior. Para habilitar Google, cadastrar as credenciais OAuth no servidor, autorizar o callback do Supabase no Google e cadastrar os retornos web e com.tadeuapps.aion://auth-callback na lista do Supabase. Validar Android com o app aberto e fechado. Enquanto Google estiver desligado, o toque deve exibir uma orientação dentro do Aion.

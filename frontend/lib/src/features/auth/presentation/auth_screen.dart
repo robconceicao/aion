@@ -1,3 +1,8 @@
+import 'dart:async';
+import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+import '../../../core/supabase_config.dart';
+import 'recover_password_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../core/theme.dart';
@@ -21,15 +26,29 @@ class _AuthScreenState extends State<AuthScreen> {
   bool _showPassword = false;
   final _nameController = TextEditingController();
   String? _selectedGender;
+  bool _awaitingGoogle = false;
+  StreamSubscription<AuthState>? _authChanges;
 
   @override
   void initState() {
     super.initState();
     _checkActiveSession();
+    _authChanges = Supabase.instance.client.auth.onAuthStateChange.listen((state) {
+      if (_awaitingGoogle && mounted && state.event == AuthChangeEvent.signedIn && state.session != null) {
+        _awaitingGoogle = false;
+        Navigator.pushReplacementNamed(context, '/license');
+      }
+    }, onError: (Object error) {
+      if (_awaitingGoogle && mounted) {
+        _awaitingGoogle = false;
+        _notify('O Google não concluiu a entrada. Tente novamente.');
+      }
+    });
   }
 
   @override
   void dispose() {
+    _authChanges?.cancel();
     _emailController.dispose();
     _passwordController.dispose();
     _confirmationController.dispose();
@@ -136,7 +155,15 @@ class _AuthScreenState extends State<AuthScreen> {
                       Align(
                         alignment: Alignment.centerRight,
                         child: TextButton(
-                          onPressed: () {},
+                          onPressed: _isLoading ? null : () async {
+                            final changed = await Navigator.push<bool>(context, MaterialPageRoute(
+                              builder: (_) => RecoverPasswordScreen(email: _emailController.text.trim()),
+                            ));
+                            if (changed == true && mounted) {
+                              _passwordController.clear();
+                              _notify('Senha atualizada. Entre com a nova senha.');
+                            }
+                          },
                           child: Text(
                             'Esqueci a senha',
                             style: theme.textTheme.bodySmall?.copyWith(color: AionTheme.silver),
@@ -306,8 +333,9 @@ class _AuthScreenState extends State<AuthScreen> {
   }
 
   Future<void> _handleEmailAuth() async {
+    _awaitingGoogle = false;
     final email = _emailController.text.trim();
-    final password = _passwordController.text.trim();
+    final password = _passwordController.text;
     final name = _nameController.text.trim();
 
     if (email.isEmpty || password.isEmpty) {
@@ -361,7 +389,7 @@ class _AuthScreenState extends State<AuthScreen> {
         if (response.session == null) {
           _switchMode(true);
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Confira seu e-mail para confirmar o cadastro. Depois, entre com sua senha.')),
+            const SnackBar(content: Text('Se o cadastro for novo, confira o e-mail de confirmação. Se já tem conta, entre ou use Esqueci a senha.')),
           );
           return;
         }
@@ -370,7 +398,12 @@ class _AuthScreenState extends State<AuthScreen> {
     } on AuthException catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro: ${e.message}'), backgroundColor: AionTheme.crimson),
+          SnackBar(content: Text(switch (e.code) {
+            'invalid_credentials' => 'Confira o e-mail e a senha. Para trocar a senha de uma conta existente, use Esqueci a senha.',
+            'email_not_confirmed' => 'Confirme seu endereço pelo e-mail de cadastro antes de entrar.',
+            'over_email_send_rate_limit' => 'O limite de envio foi atingido. Aguarde antes de tentar novamente.',
+            _ => e.message,
+          }), backgroundColor: AionTheme.crimson),
         );
       }
     } catch (e) {
@@ -384,20 +417,39 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  void _notify(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  }
+
   Future<void> _handleGoogleSignIn() async {
+    if (_isLoading) return;
+    setState(() => _isLoading = true);
+    final http = Dio();
     try {
-      await Supabase.instance.client.auth.signInWithOAuth(
-        OAuthProvider.google,
-      );
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Erro de conexão com o Google: $e'),
-            backgroundColor: AionTheme.crimson,
-          ),
-        );
+      final response = await http.get<Map<String, dynamic>>(
+        '${SupabaseConfig.url}/auth/v1/settings',
+        options: Options(headers: {'apikey': SupabaseConfig.anonKey}, receiveTimeout: const Duration(seconds: 10)),
+      ).timeout(const Duration(seconds: 12));
+      if (!mounted) return;
+      if (response.data?['external']?['google'] != true) {
+        _notify('O acesso com Google está indisponível. Use e-mail e senha.');
+        return;
       }
+      _awaitingGoogle = true;
+      final opened = await Supabase.instance.client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: kIsWeb ? Uri.base.origin : 'com.tadeuapps.aion://auth-callback',
+      );
+      if (!opened && mounted) {
+        _awaitingGoogle = false;
+        _notify('Não foi possível abrir o Google.');
+      }
+    } catch (_) {
+      _awaitingGoogle = false;
+      if (mounted) _notify('Não foi possível iniciar o acesso com Google. Tente novamente.');
+    } finally {
+      http.close(force: true);
+      if (mounted) setState(() => _isLoading = false);
     }
   }
 }

@@ -163,6 +163,15 @@ class _InterviewScreenState extends State<InterviewScreen>
         final hint = detail.isNotEmpty ? ' [$detail]' : '';
         msg = 'Sua sessão expirou (HTTP $status$hint). Suas respostas estão preservadas — '
             'feche e reabra o app, depois toque em Explorar leituras possíveis novamente.';
+      } else if (status == 503) {
+        final body = e.response?.data;
+        final detail = body is Map ? body['detail'] : null;
+        final code = detail is Map ? detail['error'] : null;
+        msg = switch (code) {
+          'synthesis_failed' => 'A análise está temporariamente indisponível. Suas respostas continuam aqui. Tente novamente em instantes.',
+          'persist_failed' => 'A interpretação foi gerada, mas houve uma falha ao salvar. Suas respostas continuam aqui. Tente novamente em instantes.',
+          _ => 'Serviço temporariamente indisponível (503). Suas respostas continuam aqui. Tente novamente em instantes.',
+        };
       } else if (e.type == DioExceptionType.receiveTimeout ||
           e.type == DioExceptionType.connectionTimeout) {
         msg = 'O servidor demorou a responder. Tente novamente — ele já deve estar acordado.';

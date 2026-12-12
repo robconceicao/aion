@@ -354,3 +354,12 @@ Para operar a recuperação por código, configurar envio transacional e incluir
 - Abrir o app com sessão revogada e conferir que ele pede login antes de abrir o diário. Repetir com sessão válida e com sessão renovável.
 - Preencher um relato fictício e selecionar emoções. Expirar a sessão, pedir análise e entrar na mesma conta. Conferir o relato e as seleções antes de pedir análise novamente.
 - Repetir usando outra conta e conferir que o relato anterior não aparece nem é enviado.
+
+### 12/12/2026 — Falha de síntese após perguntas de reserva
+
+Às 00h27 de Brasília, o serviço respondeu 503 com SynthesisError antes de gravar o sonho. O Render registrou erros de conexão na Anthropic, 404 no Gemini e 400 na xAI. O embedding também retornou 404 em uma operação independente.
+
+- [ ] Após cada troca de modelo, conferir com relato fictício que a entrevista produz perguntas específicas e a síntese retorna ambas as leituras.
+- [ ] Simular falha do primeiro provedor e verificar que o próximo assume. Se todos falharem, manter as respostas visíveis e permitir nova tentativa.
+- [ ] Conferir mensagens distintas para synthesis_failed e persist_failed.
+- [ ] Antes de ativar a nova indexação, validar o modelo dos registros antigos e planejar a reindexação em espaço vetorial compatível. Conferir busca e recorrência com um conjunto de referência.

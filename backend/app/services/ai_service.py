@@ -8,18 +8,28 @@ from app.core.config import settings
 from app.models.dream import SynthesisResult, SynthesisError
 
 # Clientes de IA
-async_client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY) if settings.ANTHROPIC_API_KEY else None
+async_client = anthropic.AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY, max_retries=0) if settings.ANTHROPIC_API_KEY else None
 
 # Configuração Gemini
 if settings.GEMINI_API_KEY:
     genai.configure(api_key=settings.GEMINI_API_KEY)
 
-# Lista de modelos por prioridade (Versões 2026)
 AI_MODELS = [
-    "claude-sonnet-5",
-    "claude-haiku-4-5-20251001",
-    "claude-3-5-sonnet-20241022",
+    os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5"),
+    os.getenv("CLAUDE_FALLBACK_MODEL", "claude-haiku-5-5"),
 ]
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
+XAI_MODEL = os.getenv("XAI_MODEL", "grok-4")
+
+
+def _failure(error):
+    """Descreve a falha sem incluir cabeçalhos, URLs, prompts ou respostas."""
+    status = getattr(error, "status_code", None)
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+    cause = error.__cause__
+    return f"{type(error).__name__} status={status} cause={type(cause).__name__}"
+
 
 # Teto por TENTATIVA de provider (não da cascata inteira).
 #
@@ -41,25 +51,29 @@ async def generate_embedding(text: str) -> list | None:
         print("[AI_SERVICE] GEMINI_API_KEY ausente — embedding nao gerado.")
         return None
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/embedding-001:embedContent?key={settings.GEMINI_API_KEY}"
+        url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent"
         async with httpx.AsyncClient() as client:
-            res = await client.post(url, json={
-                "model": "models/embedding-001",
+            res = await client.post(url, headers={"x-goog-api-key": settings.GEMINI_API_KEY}, json={
+                "outputDimensionality": 768,
                 "content": {"parts": [{"text": text}]}
             })
             if res.status_code == 200:
-                return res.json()['embedding']['values']
+                values = res.json()['embedding']['values']
+                if len(values) != 768:
+                    print("[AI_SERVICE] Dimensão de embedding inesperada.")
+                    return None
+                return values
             print(f"[AI_SERVICE] Embedding falhou: HTTP {res.status_code}")
             return None
     except Exception as e:
-        print(f"[AI_SERVICE] Embedding falhou: {e}")
+        print(f"[AI_SERVICE] Embedding falhou: {_failure(e)}")
         return None
 
 
 # ─── HELPERS DE IA ────────────────────────────────────────────
 
 async def call_claude(system_prompt: str, user_content: str, max_tokens=3500):
-    """Cascata completa: 3 modelos Claude -> Gemini -> xAI (A-05).
+    """Cascata completa: modelos Claude -> Gemini -> xAI (A-05).
     Levanta RuntimeError se todos os provedores falharem."""
 
     if async_client:
@@ -74,18 +88,20 @@ async def call_claude(system_prompt: str, user_content: str, max_tokens=3500):
                 )
                 return message.content[0].text
             except Exception as e:
-                print(f"[AI_SERVICE] {model_name} falhou ({type(e).__name__}): {e}")
+                print(f"[AI_SERVICE] {model_name} falhou : {_failure(e)}")
+                if isinstance(e, (anthropic.APIConnectionError, anthropic.AuthenticationError)):
+                    break
                 continue
 
     try:
         return await call_gemini(system_prompt, user_content)
     except Exception as e:
-        print(f"[AI_SERVICE] Gemini falhou ({type(e).__name__}): {e}")
+        print(f"[AI_SERVICE] Gemini falhou : {_failure(e)}")
 
     try:
         return await call_xai(system_prompt, user_content)
     except Exception as e:
-        print(f"[AI_SERVICE] xAI falhou ({type(e).__name__}): {e}")
+        print(f"[AI_SERVICE] xAI falhou : {_failure(e)}")
 
     raise RuntimeError("[AI_SERVICE] Todos os provedores de IA falharam.")
 
@@ -111,7 +127,7 @@ async def call_gemini(system_prompt: str, user_content: str, json_mode: bool | N
     if not settings.GEMINI_API_KEY:
         raise ValueError("GEMINI_API_KEY ausente.")
     try:
-        model = genai.GenerativeModel('gemini-2.5-flash')
+        model = genai.GenerativeModel(GEMINI_MODEL)
         full_prompt = f"{system_prompt}\n\nUSUÁRIO: {user_content}"
         generation_config = None
         if _wants_json(system_prompt, user_content, json_mode):
@@ -123,7 +139,7 @@ async def call_gemini(system_prompt: str, user_content: str, json_mode: bool | N
         )
         return response.text
     except Exception as e:
-        print(f"[AI_SERVICE] Erro fatal no Gemini: {e}")
+        print(f"[AI_SERVICE] Erro fatal no Gemini: {_failure(e)}")
         raise e
 
 
@@ -139,7 +155,7 @@ async def call_xai(system_prompt: str, user_content: str, max_tokens=3500,
             "Content-Type": "application/json"
         }
         payload = {
-            "model": "grok-4",
+            "model": XAI_MODEL,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_content}
@@ -157,7 +173,7 @@ async def call_xai(system_prompt: str, user_content: str, max_tokens=3500,
             res.raise_for_status()
             return res.json()["choices"][0]["message"]["content"]
     except Exception as e:
-        print(f"[AI_SERVICE] Erro no xAI: {e}")
+        print(f"[AI_SERVICE] Erro no xAI: {_failure(e)}")
         raise
 
 
@@ -177,7 +193,7 @@ def _parse_ai_json(content: str) -> dict:
             cleaned = re.sub(r'\s+', ' ', content)
             return json.loads(cleaned)
         except:
-            print(f"[AI_SERVICE] Falha total parse JSON. Erro: {e}")
+            print(f"[AI_SERVICE] Falha total parse JSON. Erro: {_failure(e)}")
             raise ValueError(f"JSON invalido: {str(e)}")
 
 
@@ -291,8 +307,10 @@ async def synthesize_dual(dream_text: str, **kwargs) -> SynthesisResult:
                 print(f"[SYNTHESIS] Sucesso via {model_name}.")
                 return result
             except Exception as e:
-                print(f"[SYNTHESIS] {model_name} falhou ({type(e).__name__}): {e}")
+                print(f"[SYNTHESIS] {model_name} falhou : {_failure(e)}")
                 last_error = e
+                if isinstance(e, (anthropic.APIConnectionError, anthropic.AuthenticationError)):
+                    break
                 continue
 
     if settings.GEMINI_API_KEY:
@@ -305,7 +323,7 @@ async def synthesize_dual(dream_text: str, **kwargs) -> SynthesisResult:
             print("[SYNTHESIS] Sucesso via Gemini.")
             return result
         except Exception as e:
-            print(f"[SYNTHESIS] Gemini falhou ({type(e).__name__}): {e}")
+            print(f"[SYNTHESIS] Gemini falhou : {_failure(e)}")
             last_error = e
 
     if settings.XAI_API_KEY:
@@ -316,10 +334,10 @@ async def synthesize_dual(dream_text: str, **kwargs) -> SynthesisResult:
             print("[SYNTHESIS] Sucesso via xAI.")
             return result
         except Exception as e:
-            print(f"[SYNTHESIS] xAI falhou ({type(e).__name__}): {e}")
+            print(f"[SYNTHESIS] xAI falhou : {_failure(e)}")
             last_error = e
 
-    reason = str(last_error) if last_error else "nenhum provider configurado"
+    reason = _failure(last_error) if last_error else "nenhum provider configurado"
     raise SynthesisError(reason)
 
 
@@ -341,7 +359,7 @@ async def analyze_dream(dream_text: str, **kwargs) -> dict:
         content = await call_claude("", prompt, max_tokens=4000)
         return _parse_ai_json(content)
     except Exception as e:
-        print(f"[AI_SERVICE] Erro fatal analise (deprecated): {e}")
+        print(f"[AI_SERVICE] Erro fatal analise (deprecated): {_failure(e)}")
         return _get_error_response(str(e))
 
 
@@ -448,7 +466,7 @@ async def generate_interview_questions(dream_text: str) -> list:
             )
             perguntas = _parse_ai_json(content).get("perguntas", [])
         except Exception as e:
-            print(f"[INTERVIEW] tentativa {tentativa} falhou ({type(e).__name__}): {e}")
+            print(f"[INTERVIEW] tentativa {tentativa} falhou : {_failure(e)}")
             break
 
         if not perguntas:

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/supabase_config.dart';
+import '../../../core/api_service.dart';
 import 'recover_password_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -11,7 +12,8 @@ import '../../../core/widgets/cinematic_background.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthScreen extends StatefulWidget {
-  const AuthScreen({super.key});
+  const AuthScreen({super.key, this.resumeDreamFor});
+  final String? resumeDreamFor;
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
@@ -32,11 +34,14 @@ class _AuthScreenState extends State<AuthScreen> {
   @override
   void initState() {
     super.initState();
-    _checkActiveSession();
+    if (widget.resumeDreamFor == null && Supabase.instance.client.auth.currentSession != null) {
+      _isLoading = true;
+      _checkActiveSession();
+    }
     _authChanges = Supabase.instance.client.auth.onAuthStateChange.listen((state) {
       if (_awaitingGoogle && mounted && state.event == AuthChangeEvent.signedIn && state.session != null) {
         _awaitingGoogle = false;
-        Navigator.pushReplacementNamed(context, '/license');
+        _afterSignIn();
       }
     }, onError: (Object error) {
       if (_awaitingGoogle && mounted) {
@@ -70,13 +75,31 @@ class _AuthScreenState extends State<AuthScreen> {
     });
   }
 
-  void _checkActiveSession() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final session = Supabase.instance.client.auth.currentSession;
-      if (session != null && mounted) {
-        Navigator.pushReplacementNamed(context, '/license');
+  void _afterSignIn() {
+    final owner = widget.resumeDreamFor;
+    if (owner == null) {
+      Navigator.pushReplacementNamed(context, '/license');
+    } else if (Supabase.instance.client.auth.currentUser?.id == owner) {
+      Navigator.pop(context);
+    } else {
+      Navigator.pushNamedAndRemoveUntil(context, '/license', (_) => false);
+    }
+  }
+
+  Future<void> _checkActiveSession() async {
+    final auth = Supabase.instance.client.auth;
+    try {
+      final session = await ApiService.ensureFreshSession().timeout(const Duration(seconds: 15));
+      if (session == null) return;
+      final result = await auth.getUser(session.accessToken).timeout(const Duration(seconds: 15));
+      if (mounted && result.user?.id == session.user.id && auth.currentUser?.id == session.user.id) {
+        _afterSignIn();
       }
-    });
+    } catch (_) {
+      if (mounted) _notify('Não foi possível validar a sessão salva. Confira a conexão ou entre novamente.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -133,7 +156,8 @@ class _AuthScreenState extends State<AuthScreen> {
                       child: Row(
                         children: [
                           _buildTab(context, 'ENTRAR', _isLogin, () => _selectLogin(true)),
-                          _buildTab(context, 'CADASTRAR', !_isLogin, () => _selectLogin(false)),
+                          if (widget.resumeDreamFor == null)
+                            _buildTab(context, 'CADASTRAR', !_isLogin, () => _selectLogin(false)),
                         ],
                       ),
                     ),
@@ -360,7 +384,7 @@ class _AuthScreenState extends State<AuthScreen> {
           email: email,
           password: password,
         );
-        if (mounted) Navigator.pushReplacementNamed(context, '/license');
+        if (mounted) _afterSignIn();
       } else {
         if (name.isEmpty) {
           ScaffoldMessenger.of(context).showSnackBar(

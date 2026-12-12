@@ -27,6 +27,7 @@ class RecordDreamScreen extends StatefulWidget {
 }
 
 class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTickerProviderStateMixin {
+  final _draftOwner = Supabase.instance.client.auth.currentUser?.id;
   late AudioRecorder _audioRecorder;
   late AnimationController _animationController;
   late AudioRecorderPlatform _platformRecorder;
@@ -206,15 +207,22 @@ class _RecordDreamScreenState extends State<RecordDreamScreen> with SingleTicker
           backgroundColor: AionTheme.crimson,
         ),
       );
-      Navigator.of(context).pushAndRemoveUntil(
-        MaterialPageRoute(builder: (_) => const AuthScreen()),
-        (_) => false,
-      );
+      if (_draftOwner != null) {
+        await Navigator.of(context).push<void>(MaterialPageRoute(
+          builder: (_) => AuthScreen(resumeDreamFor: _draftOwner),
+        ));
+      } else {
+        Navigator.of(context).pushNamedAndRemoveUntil('/', (_) => false);
+      }
       return;
     }
 
     if (!mounted) return;
 
+    if (_draftOwner != session.user.id) {
+      Navigator.of(context).pushNamedAndRemoveUntil('/license', (_) => false);
+      return;
+    }
     final dio = ApiService.client;
     try {
       // Sempre: 3 perguntas guiadas (Modo Entrevista)

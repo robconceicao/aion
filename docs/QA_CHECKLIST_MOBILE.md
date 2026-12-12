@@ -348,3 +348,9 @@ O fluxo de cadastro ignorava a sessão devolvida por `signUp`. Com confirmação
 Verificar as configurações públicas do mesmo projeto usado pelo APK. Na investigação, cadastro por e-mail habilitado, confirmação automática desligada e Google desabilitado. A entrega ao endereço individual não foi comprovada. Cadastrar novamente não altera a senha de uma conta existente.
 
 Para operar a recuperação por código, configurar envio transacional e incluir {{ .Token }} no modelo Recovery do Supabase. Validar a entrega em uma caixa de teste, a recusa de código incorreto ou expirado, a troca da senha e o login posterior. Para habilitar Google, cadastrar as credenciais OAuth no servidor, autorizar o callback do Supabase no Google e cadastrar os retornos web e com.tadeuapps.aion://auth-callback na lista do Supabase. Validar Android com o app aberto e fechado. Enquanto Google estiver desligado, o toque deve exibir uma orientação dentro do Aion.
+
+### Sessão ao abrir o diário e ao retomar um relato
+
+- Abrir o app com sessão revogada e conferir que ele pede login antes de abrir o diário. Repetir com sessão válida e com sessão renovável.
+- Preencher um relato fictício e selecionar emoções. Expirar a sessão, pedir análise e entrar na mesma conta. Conferir o relato e as seleções antes de pedir análise novamente.
+- Repetir usando outra conta e conferir que o relato anterior não aparece nem é enviado.
